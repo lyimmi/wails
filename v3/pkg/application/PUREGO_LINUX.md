@@ -20,6 +20,18 @@ is compiled. `CGO_ENABLED=0` without the tag fails with one error
 Cross-compiling from any host works (`GOOS=linux GOARCH=amd64 CGO_ENABLED=0`),
 since no C toolchain or Linux sysroot is involved.
 
+For a 32-bit armhf Raspberry Pi userspace, build the GTK3 variant with the
+armhf dynamic loader explicitly selected:
+
+```sh
+CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -tags purego,gtk3 -ldflags '-I /lib/ld-linux-armhf.so.3' .
+```
+
+The target needs GTK3 and WebKit2GTK 4.1 runtime libraries. This ARM backend
+is experimental; an aarch64 kernel can still run an armhf userspace. Linux 386
+with `purego,gtk3` is disabled because its FFI can misalign the WebKit stack.
+See `v3/TESTING.md` for ABI generation and validation.
+
 ## Design
 
 - `linux_purego_lib.go` — the foundation. `dlopen(3)`s GLib/GObject/Gio/

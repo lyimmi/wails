@@ -19,11 +19,11 @@ var (
 	gtk3Malloc                     func(uintptr) unsafe.Pointer
 	gtk3SetData                    func(unsafe.Pointer, string, uintptr)
 	gtk3GetData                    func(unsafe.Pointer, string) uintptr
-	gtk3Connect                    func(unsafe.Pointer, *_Ctype_char, unsafe.Pointer, uintptr, uintptr, uint32) uint64
+	gtk3Connect                    func(unsafe.Pointer, *_Ctype_char, unsafe.Pointer, uintptr, uintptr, uint32) _Ctype_gulong
 	gtk3Idle                       func(uintptr, uintptr) uint32
 	gtk3Timeout                    func(int32, uint32, uintptr, uintptr, uintptr) uint32
-	gtk3IsA                        func(unsafe.Pointer, uint64) int32
-	gtk3MediaType                  func() uint64
+	gtk3IsA                        func(unsafe.Pointer, _Ctype_GType) int32
+	gtk3MediaType                  func() _Ctype_GType
 	gtk3MediaAudio, gtk3MediaVideo func(unsafe.Pointer) int32
 	gtk3Atom                       func(string, int32) uintptr
 	gtk3MessageNew                 func(*_Ctype_GtkWindow, uint32, int32, int32, string, *_Ctype_char) unsafe.Pointer

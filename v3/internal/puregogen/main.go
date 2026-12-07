@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"runtime"
 	"sort"
 	"strings"
 )
@@ -58,10 +59,11 @@ func main() {
 	clang := flag.String("clang", "clang", "Clang executable")
 	check := flag.Bool("check", false, "fail if the checked-in output differs")
 	cgoManifest := flag.String("cgo-manifest", "", "mechanically port existing CGo source using compiler-derived ABI declarations")
+	cgoArch := flag.String("cgo-arch", runtime.GOARCH, "target architecture for CGo ABI extraction")
 	flag.Parse()
 	var err error
 	if *cgoManifest != "" {
-		err = portCgo(*cgoManifest, *check)
+		err = portCgo(*cgoManifest, *cgoArch, *check)
 	} else {
 		err = run(*manifestPath, *output, *clang, *check)
 	}

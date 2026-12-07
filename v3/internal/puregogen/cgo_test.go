@@ -20,6 +20,7 @@ func atom() C.int { return C.ATOM }
 	if err := os.WriteFile(source, []byte(input), 0600); err != nil {
 		t.Fatal(err)
 	}
+
 	names := map[string]string{"native_init": "_Cfunc_native_init", "int": "_Ctype_int", "gpointer": "_Ctype_gpointer", "FLAG": "_Ciconst_FLAG", "ATOM": "_Cmacro_ATOM"}
 	macros := map[string]bool{"ATOM": true}
 	generate := func(check bool) error {
@@ -52,5 +53,15 @@ func atom() C.int { return C.ATOM }
 	delete(names, "native_init")
 	if err := generate(false); err == nil {
 		t.Fatal("unknown native call silently accepted")
+	}
+}
+
+func TestPortCgoRejectsUnsupportedABI(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "manifest.json")
+	if err := os.WriteFile(path, []byte(`{"build":"linux","bindings":"bindings.go"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := portCgo(path, "386", false); err == nil || !strings.Contains(err.Error(), "unsupported GTK3 ABI architecture") {
+		t.Fatalf("unsupported ABI error = %v", err)
 	}
 }

@@ -9,8 +9,13 @@ import (
 
 // Use the kernel ABI to preserve the handler, restorer and mask without
 // depending on glibc's or musl's different userspace sigaction layouts.
-// On Linux amd64 and arm64 these four words are handler, flags, restorer, mask.
-type kernelSignalAction [4]uintptr
+// The kernel signal mask is 64 bits even when pointers are 32 bits.
+type kernelSignalAction struct {
+	handler  uintptr
+	flags    uintptr
+	restorer uintptr
+	mask     uint64
+}
 
 const signalOnStack = 0x08000000
 
@@ -20,7 +25,7 @@ func fixSignal(sig syscall.Signal) {
 	if err != 0 {
 		return
 	}
-	action[1] |= signalOnStack
+	action.flags |= signalOnStack
 	syscall.RawSyscall6(syscall.SYS_RT_SIGACTION, uintptr(sig), uintptr(unsafe.Pointer(&action)), 0, 8, 0, 0)
 }
 

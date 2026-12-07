@@ -45,6 +45,7 @@ CGO_ENABLED=0 go test -tags purego ./internal/assetserver/webview ./pkg/applicat
 CGO_ENABLED=0 go test -tags purego,gtk3 ./internal/assetserver/webview ./pkg/application
 CGO_ENABLED=0 GOARCH=arm64 go build -tags purego ./cmd/wails3 ./pkg/application
 CGO_ENABLED=0 GOARCH=arm64 go build -tags purego,gtk3 ./cmd/wails3 ./pkg/application
+CGO_ENABLED=0 GOARCH=arm GOARM=7 go build -tags purego,gtk3 -ldflags '-I /lib/ld-linux-armhf.so.3' -o /tmp/wails-armhf ./tests/purego
 CGO_ENABLED=0 go build -tags purego -o /tmp/wails-parity ./tests/purego
 xvfb-run -a dbus-run-session -- /tmp/wails-parity
 ```
@@ -80,6 +81,24 @@ The generated layouts target Linux amd64 and arm64 (LP64). CI checks both
 architectures compile, compares the native probe with the CGo reference on X11,
 and runs purego under headless Weston. These checks do not replace testing on
 physical ARM64 systems, desktop portals, multiple monitors, and GPU drivers.
+
+The GTK3 purego backend also has generated Linux ARM 32-bit layouts for armhf
+systems such as a 32-bit Raspberry Pi OS userspace on a 64-bit kernel. The
+`-I` linker flag above selects the armhf dynamic loader; without it a
+CGO-disabled Go ARM executable normally requests `/lib/ld-linux.so.3`.
+Install the GTK3 and WebKit2GTK 4.1 runtime libraries on the target, and use
+the same build flags for the application. This is experimental and needs
+testing on the actual device. GTK3 purego on Linux 386 is disabled because
+its FFI can enter WebKit with an incorrectly aligned stack.
+
+To regenerate or check the ARM GTK3 ABI, use ARM-target GTK3 and WebKit2GTK
+4.1 headers, a cross C compiler, and target pkg-config paths. For example:
+
+```bash
+CC=arm-linux-gnueabihf-gcc GOARM=7 \
+  PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig:/usr/share/pkgconfig \
+  go run ./internal/puregogen -cgo-manifest internal/puregogen/gtk3.json -cgo-arch arm
+```
 
 The GTK3 probe currently reproduces the reference backend's submenu-rebuild
 warnings ([#6231](https://github.com/wailsapp/wails/issues/6231)). A newly created

@@ -194,7 +194,7 @@ func (a *linuxApp) setIcon(icon []byte) {
 		return
 	}
 
-	gbytes := _Cfunc_g_bytes_new(_Ctype_gconstpointer(unsafe.Pointer(&icon[0])), _Ctype_ulong(len(icon)))
+	gbytes := _Cfunc_g_bytes_new(_Ctype_gconstpointer(unsafe.Pointer(&icon[0])), _Ctype_gsize(len(icon)))
 	defer _Cfunc_g_bytes_unref(gbytes)
 	stream := _Cfunc_g_memory_input_stream_new_from_bytes(gbytes)
 	defer _Cfunc_g_object_unref(_Ctype_gpointer(stream))
@@ -370,7 +370,7 @@ func menuItemAddProperties(menuItem *_Ctype_GtkWidget, label string, bitmap []by
 	box := _Cfunc_gtk_box_new(_Ciconst_GTK_ORIENTATION_HORIZONTAL, 6)
 	if img, err := pngToImage(bitmap); err == nil && len(img.Pix) > 0 {
 
-		gbytes := _Cfunc_g_bytes_new(_Ctype_gconstpointer(unsafe.Pointer(&img.Pix[0])), _Ctype_ulong(len(img.Pix)))
+		gbytes := _Cfunc_g_bytes_new(_Ctype_gconstpointer(unsafe.Pointer(&img.Pix[0])), _Ctype_gsize(len(img.Pix)))
 		defer _Cfunc_g_bytes_unref(gbytes)
 		pixBuf := _Cfunc_gdk_pixbuf_new_from_bytes(
 			gbytes, _Ciconst_GDK_COLORSPACE_RGB, 1,
@@ -452,7 +452,7 @@ func menuItemSetBitmap(widget pointer, bitmap []byte) {
 	box := _Cfunc_gtk_bin_get_child((*_Ctype_GtkBin)(widget))
 	if img, err := pngToImage(bitmap); err == nil && len(img.Pix) > 0 {
 
-		gbytes := _Cfunc_g_bytes_new(_Ctype_gconstpointer(unsafe.Pointer(&img.Pix[0])), _Ctype_ulong(len(img.Pix)))
+		gbytes := _Cfunc_g_bytes_new(_Ctype_gconstpointer(unsafe.Pointer(&img.Pix[0])), _Ctype_gsize(len(img.Pix)))
 		defer _Cfunc_g_bytes_unref(gbytes)
 		pixBuf := _Cfunc_gdk_pixbuf_new_from_bytes(
 			gbytes, _Ciconst_GDK_COLORSPACE_RGB, 1,
@@ -628,7 +628,7 @@ func (w *linuxWebviewWindow) execJS(js string) {
 	InvokeAsync(func() {
 		value := _Cfunc_CString(js)
 		_Cfunc_webkit_web_view_evaluate_javascript(w.webKitWebView(),
-			value, _Ctype_long(len(js)), nil,
+			value, _Ctype_gssize(len(js)), nil,
 			emptyWorldName,
 			nil,
 			nil,
@@ -652,7 +652,7 @@ func (w *linuxWebviewWindow) execJSDragOver(x, y int) {
 	n++
 	buf[n] = 0
 	_Cfunc_webkit_web_view_evaluate_javascript(w.webKitWebView(),
-		dragOverJSBuffer, _Ctype_long(n), nil,
+		dragOverJSBuffer, _Ctype_gssize(n), nil,
 		emptyWorldName,
 		nil,
 		nil,
@@ -1630,7 +1630,7 @@ func setWindowIcon(window pointer, icon []byte) {
 	}
 	written := _Cfunc_gdk_pixbuf_loader_write(
 		loader,
-		(*_Ctype_uchar)(&icon[0]), _Ctype_ulong(len(icon)), nil)
+		(*_Ctype_uchar)(&icon[0]), _Ctype_gsize(len(icon)), nil)
 	if written == 0 {
 		return
 	}
@@ -1808,7 +1808,7 @@ func runQuestionDialog(parent pointer, options *MessageDialog) int {
 
 	if img, err := pngToImage(options.Icon); err == nil && len(img.Pix) > 0 {
 
-		gbytes := _Cfunc_g_bytes_new(_Ctype_gconstpointer(unsafe.Pointer(&img.Pix[0])), _Ctype_ulong(len(img.Pix)))
+		gbytes := _Cfunc_g_bytes_new(_Ctype_gconstpointer(unsafe.Pointer(&img.Pix[0])), _Ctype_gsize(len(img.Pix)))
 		defer _Cfunc_g_bytes_unref(gbytes)
 		pixBuf := _Cfunc_gdk_pixbuf_new_from_bytes(
 			gbytes, _Ciconst_GDK_COLORSPACE_RGB, 1,
